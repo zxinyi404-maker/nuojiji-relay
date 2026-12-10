@@ -402,7 +402,9 @@ export function createApp() {
         } catch (e) {
             return c.json({ error: 'put failed', detail: String(e?.message || e) }, 500);
         }
-        return c.json({ ok: true, url: `/avatar/${key}` });
+        // 🔧 修复：返回完整的绝对URL而不是相对路径，iOS通知扩展需要完整URL才能下载头像
+        const baseUrl = new URL(c.req.url).origin;
+        return c.json({ ok: true, url: `${baseUrl}/avatar/${key}` });
     });
 
     app.delete('/api/push/unsubscribe', async (c) => {
